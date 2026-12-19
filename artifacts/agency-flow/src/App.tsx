@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { ThemeProvider } from 'next-themes';
 import { Route, Switch, Router as WouterRouter, Redirect } from 'wouter';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { useAuth } from '@/contexts/useAuth';
@@ -21,6 +22,7 @@ import Documents from '@/pages/Documents';
 import Sheets from '@/pages/Sheets';
 import Workflows from '@/pages/Workflows';
 import Analytics from '@/pages/Analytics';
+import Settings from '@/pages/Settings';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient({
@@ -99,6 +101,9 @@ function Router() {
       <Route path="/analytics">
         {() => <ProtectedRoute component={Analytics} path="/analytics" />}
       </Route>
+      <Route path="/settings">
+        {() => <ProtectedRoute component={Settings} path="/settings" />}
+      </Route>
       
       <Route component={NotFound} />
     </Switch>
@@ -107,16 +112,18 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <AuthProvider>
-            <Router />
-          </AuthProvider>
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+            <AuthProvider>
+              <Router />
+            </AuthProvider>
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 

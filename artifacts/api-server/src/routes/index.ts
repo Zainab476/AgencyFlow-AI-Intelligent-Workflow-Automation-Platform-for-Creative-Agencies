@@ -14,6 +14,8 @@ import documentsRouter from "./documents";
 import sheetsRouter from "./sheets";
 import webhooksRouter from "./webhooks";
 import analyticsRouter from "./analytics";
+import settingsRouter from "./settings";
+import adminRouter from "./admin";
 
 const router = Router();
 
@@ -32,5 +34,7 @@ router.use("/documents", documentsRouter);
 router.use("/sheets", sheetsRouter);
 router.use("/webhooks", webhooksRouter);
 router.use("/analytics", analyticsRouter);
+router.use("/settings", settingsRouter);
+router.use("/admin", adminRouter);
 
 export default router;

@@ -15,6 +15,7 @@ import {
   Table2,
   Webhook,
   BarChart3,
+  Settings,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/useAuth';
 import { useGetMe, useListNotifications } from '@workspace/api-client-react';
@@ -49,6 +50,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     { name: 'Workflows', href: '/workflows', icon: Webhook },
     { name: 'Notifications', href: '/notifications', icon: Bell },
     { name: 'Activity', href: '/activity', icon: Activity },
+    { name: 'Settings', href: '/settings', icon: Settings },
   ];
 
   const getInitials = (name?: string) => {

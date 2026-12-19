@@ -1,4 +1,5 @@
 export * from "./users";
+export * from "./user_preferences";
 export * from "./clients";
 export * from "./projects";
 export * from "./project_members";

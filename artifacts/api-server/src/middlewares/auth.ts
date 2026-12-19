@@ -1,11 +1,17 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import type { UserRole } from "@workspace/db";
 
-const JWT_SECRET = process.env.JWT_SECRET ?? "agencyflow-dev-secret-change-in-prod";
+const JWT_SECRET = process.env["JWT_SECRET"] ?? "agencyflow-dev-secret-change-in-prod";
+
+if (process.env["NODE_ENV"] === "production" && !process.env["JWT_SECRET"]) {
+  throw new Error("JWT_SECRET environment variable must be set in production.");
+}
 
 export interface JwtPayload {
   userId: number;
   email: string;
+  role: UserRole;
 }
 
 declare global {
@@ -31,6 +37,21 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
   } catch {
     res.status(401).json({ error: "Invalid or expired token" });
   }
+}
+
+/** Role-based access control middleware */
+export function requireRole(...roles: UserRole[]) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+    if (!roles.includes(req.user.role)) {
+      res.status(403).json({ error: "Forbidden: insufficient permissions" });
+      return;
+    }
+    next();
+  };
 }
 
 export function signToken(payload: JwtPayload): string {

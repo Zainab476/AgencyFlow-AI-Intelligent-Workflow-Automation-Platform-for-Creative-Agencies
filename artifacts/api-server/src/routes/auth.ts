@@ -3,24 +3,35 @@ import bcrypt from "bcryptjs";
 import { db, usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { requireAuth, signToken } from "../middlewares/auth";
+import { authLimiter } from "../middlewares/rateLimit";
 import { RegisterBody, LoginBody } from "@workspace/api-zod";
 
 const router = Router();
 
+function formatUser(u: typeof usersTable.$inferSelect) {
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    role: u.role,
+    createdAt: u.createdAt.toISOString(),
+  };
+}
+
 // POST /api/auth/register
-router.post("/register", async (req, res) => {
+router.post("/register", authLimiter, async (req, res) => {
   const parsed = RegisterBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Invalid request body" });
+    res.status(400).json({ error: "Invalid request body", details: parsed.error.issues });
     return;
   }
 
   const { name, email, password } = parsed.data;
 
   const existing = await db
-    .select()
+    .select({ id: usersTable.id })
     .from(usersTable)
-    .where(eq(usersTable.email, email))
+    .where(eq(usersTable.email, email.toLowerCase()))
     .limit(1);
 
   if (existing.length > 0) {
@@ -28,28 +39,19 @@ router.post("/register", async (req, res) => {
     return;
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await bcrypt.hash(password, 12);
 
   const [user] = await db
     .insert(usersTable)
-    .values({ name, email, passwordHash })
+    .values({ name: name.trim(), email: email.toLowerCase(), passwordHash })
     .returning();
 
-  const token = signToken({ userId: user.id, email: user.email });
-
-  res.status(201).json({
-    token,
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      createdAt: user.createdAt.toISOString(),
-    },
-  });
+  const token = signToken({ userId: user.id, email: user.email, role: user.role });
+  res.status(201).json({ token, user: formatUser(user) });
 });
 
 // POST /api/auth/login
-router.post("/login", async (req, res) => {
+router.post("/login", authLimiter, async (req, res) => {
   const parsed = LoginBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid request body" });
@@ -61,7 +63,7 @@ router.post("/login", async (req, res) => {
   const [user] = await db
     .select()
     .from(usersTable)
-    .where(eq(usersTable.email, email))
+    .where(eq(usersTable.email, email.toLowerCase()))
     .limit(1);
 
   if (!user) {
@@ -75,17 +77,8 @@ router.post("/login", async (req, res) => {
     return;
   }
 
-  const token = signToken({ userId: user.id, email: user.email });
-
-  res.json({
-    token,
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      createdAt: user.createdAt.toISOString(),
-    },
-  });
+  const token = signToken({ userId: user.id, email: user.email, role: user.role });
+  res.json({ token, user: formatUser(user) });
 });
 
 // GET /api/auth/me
@@ -101,12 +94,7 @@ router.get("/me", requireAuth, async (req, res) => {
     return;
   }
 
-  res.json({
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    createdAt: user.createdAt.toISOString(),
-  });
+  res.json(formatUser(user));
 });
 
 export default router;
