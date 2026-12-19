@@ -80,6 +80,9 @@ function Router() {
       <Route path="/profile">
         {() => <ProtectedRoute component={Profile} path="/profile" />}
       </Route>
+      <Route path="/settings">
+        {() => <ProtectedRoute component={Settings} path="/settings" />}
+      </Route>
       <Route path="/tasks">
         {() => <ProtectedRoute component={Tasks} path="/tasks" />}
       </Route>

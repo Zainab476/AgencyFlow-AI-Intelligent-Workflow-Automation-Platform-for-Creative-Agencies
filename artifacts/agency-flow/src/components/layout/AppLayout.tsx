@@ -115,6 +115,12 @@ export default function AppLayout({ children }: AppLayoutProps) {
             </div>
           </div>
         </Link>
+        <Link href="/settings">
+          <div className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-sidebar-accent/50 transition-colors cursor-pointer mb-2">
+            <Settings className="h-4 w-4" />
+            <span className="text-sm text-sidebar-foreground/80">Settings</span>
+          </div>
+        </Link>
         <Button 
           variant="ghost" 
           className="w-full justify-start text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/50" 

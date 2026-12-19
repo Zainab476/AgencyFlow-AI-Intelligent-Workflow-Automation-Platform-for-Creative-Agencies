@@ -43,11 +43,29 @@ router.post("/register", authLimiter, async (req, res) => {
 
   const [user] = await db
     .insert(usersTable)
+<<<<<<< HEAD
     .values({ name: name.trim(), email: email.toLowerCase(), passwordHash })
     .returning();
 
   const token = signToken({ userId: user.id, email: user.email, role: user.role });
   res.status(201).json({ token, user: formatUser(user) });
+=======
+    .values({ name, email, passwordHash, role: "employee" })
+    .returning();
+
+  const token = signToken({ userId: user.id, email: user.email, role: user.role });
+
+  res.status(201).json({
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt.toISOString(),
+    },
+  });
+>>>>>>> febab6e72b1875347b8f5341918b14359e5ae23c
 });
 
 // POST /api/auth/login
@@ -78,7 +96,21 @@ router.post("/login", authLimiter, async (req, res) => {
   }
 
   const token = signToken({ userId: user.id, email: user.email, role: user.role });
+<<<<<<< HEAD
   res.json({ token, user: formatUser(user) });
+=======
+
+  res.json({
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      createdAt: user.createdAt.toISOString(),
+    },
+  });
+>>>>>>> febab6e72b1875347b8f5341918b14359e5ae23c
 });
 
 // GET /api/auth/me
@@ -94,7 +126,17 @@ router.get("/me", requireAuth, async (req, res) => {
     return;
   }
 
+<<<<<<< HEAD
   res.json(formatUser(user));
+=======
+  res.json({
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt.toISOString(),
+  });
+>>>>>>> febab6e72b1875347b8f5341918b14359e5ae23c
 });
 
 export default router;
