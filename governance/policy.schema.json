@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgencyFlowTenantPolicy",
+  "type": "object",
+  "required": [
+    "tenant_id",
+    "role_permissions",
+    "allowed_spreadsheets",
+    "allowed_webhook_domains",
+    "hitl_required_tools",
+    "rate_limits"
+  ],
+  "properties": {
+    "tenant_id": { "type": "string", "minLength": 3 },
+    "role_permissions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    },
+    "allowed_spreadsheets": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "allowed_webhook_domains": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "hitl_required_tools": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "rate_limits": {
+      "type": "object",
+      "required": ["requests_per_minute", "max_rows_per_sheet_write"],
+      "properties": {
+        "requests_per_minute": { "type": "integer", "minimum": 1 },
+        "max_rows_per_sheet_write": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

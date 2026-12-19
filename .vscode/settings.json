@@ -1,0 +1,8 @@
+{
+  "json.schemas": [
+    {
+      "fileMatch": ["/governance/*-tenant.json"],
+      "url": "./governance/policy.schema.json"
+    }
+  ]
+}

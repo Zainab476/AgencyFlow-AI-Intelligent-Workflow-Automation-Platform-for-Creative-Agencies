@@ -1,0 +1,23 @@
+{
+  "tenant_id": "agency_bh_01",
+  "role_permissions": {
+    "viewer": ["read_campaign_metrics"],
+    "operator": ["read_campaign_metrics", "update_sheet_row", "trigger_webhook"],
+    "admin": ["read_campaign_metrics", "update_sheet_row", "trigger_webhook", "bulk_delete_rows"]
+  },
+  "allowed_spreadsheets": [
+    "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"
+  ],
+  "allowed_webhook_domains": [
+    "hooks.agencyflow.internal",
+    "n8n.agency-bh.example.com"
+  ],
+  "hitl_required_tools": [
+    "trigger_webhook",
+    "bulk_delete_rows"
+  ],
+  "rate_limits": {
+    "requests_per_minute": 60,
+    "max_rows_per_sheet_write": 25
+  }
+}

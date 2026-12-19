@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-19T10:00:00Z",
+  "request_id": "req_9f8a7b6c",
+  "tenant_id": "agency_bh_01",
+  "actor_id": "usr_42",
+  "actor_role": "operator",
+  "tool_name": "trigger_webhook",
+  "decision": "REQUIRE_APPROVAL",
+  "reason": "Tool requires human-in-the-loop confirmation",
+  "target_resource": "https://hooks.agencyflow.internal/lead-sync",
+  "approval_id": "apr_112233"
+}
